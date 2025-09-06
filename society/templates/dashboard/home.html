@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Society Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+    <div class="text-muted">
+        Welcome, {{ user.get_full_name|default:user.username }}
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ stats.total_apartments }}</h4>
+                        <p class="mb-0">Total Apartments</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-home fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ stats.occupied_apartments }}</h4>
+                        <p class="mb-0">Occupied</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ stats.pending_complaints }}</h4>
+                        <p class="mb-0">Pending Complaints</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ stats.active_visitors }}</h4>
+                        <p class="mb-0">Active Visitors</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-check fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Announcements -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="fas fa-bullhorn"></i> Recent Announcements</h5>
+                {% if user.role == 'admin' %}
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#announcementModal">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% for announcement in recent_announcements %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <h6>{{ announcement.title }}</h6>
+                        <p class="text-muted small mb-1">{{ announcement.content|truncatewords:20 }}</p>
+                        <small class="text-muted">{{ announcement.created_at|date:"M d, Y" }}</small>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No announcements yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Complaints -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-list"></i> Recent Complaints</h5>
+            </div>
+            <div class="card-body">
+                {% for complaint in recent_complaints %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <div class="d-flex justify-content-between">
+                            <h6>{{ complaint.title }}</h6>
+                            <span class="badge bg-{{ complaint.status|default:'secondary' }}">
+                                {{ complaint.get_status_display }}
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-1">{{ complaint.description|truncatewords:15 }}</p>
+                        <small class="text-muted">{{ complaint.created_at|date:"M d, Y" }}</small>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No complaints yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{% url 'complaints:create' %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-plus-circle d-block mb-2"></i>
+                            New Complaint
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{% url 'visitors:create' %}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-user-plus d-block mb-2"></i>
+                            Add Visitor
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{% url 'amenities:book' %}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-calendar-plus d-block mb-2"></i>
+                            Book Amenity
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{% url 'maintenance:list' %}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-file-invoice d-block mb-2"></i>
+                            View Bills
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-user-cog d-block mb-2"></i>
+                            Profile
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-6 mb-3">
+                        <a href="{% url 'notifications:list' %}" class="btn btn-outline-dark w-100">
+                            <i class="fas fa-bell d-block mb-2"></i>
+                            Notifications
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh dashboard every 5 minutes
+setInterval(function() {
+    location.reload();
+}, 300000);
+
+// Real-time notifications
+function checkNotifications() {
+    fetch('{% url "notifications:unread_count" %}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.count > 0) {
+                document.title = `(${data.count}) Dashboard - Society Management`;
+            }
+        });
+}
+
+setInterval(checkNotifications, 30000);
+</script>
+{% endblock %}
